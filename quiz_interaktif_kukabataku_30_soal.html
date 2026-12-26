@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Petualangan KUKABATAKU - 30 Soal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .btn-3d {
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar rapi untuk navigasi nomor */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #bae6fd;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-50 border-b-4 border-sky-400">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl animate-bounce">🎯</span>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-sky-500 via-purple-500 to-pink-500 bg-clip-text text-transparent leading-tight">
+                        Quiz KUKABATAKU
+                    </h1>
+                    <p class="text-[11px] font-bold text-slate-500">30 Soal Operasi Hitung Campuran • Kelas 4 SD</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-emerald-50 border-2 border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-emerald-700">Benar:</span>
+                    <span id="score-correct" class="font-fun font-bold text-emerald-600 text-base">0</span>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-rose-700">Salah:</span>
+                    <span id="score-wrong" class="font-fun font-bold text-rose-600 text-base">0</span>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-amber-700">Sisa:</span>
+                    <span id="score-remaining" class="font-fun font-bold text-amber-600 text-base">30</span>
+                </div>
+            </div>
+        </div>
+        <!-- Progress bar -->
+        <div class="w-full bg-sky-100 h-2">
+            <div id="progress-bar" class="bg-gradient-to-r from-sky-400 via-purple-500 to-pink-500 h-2 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 mt-6 grid lg:grid-cols-3 gap-6">
+
+        <!-- Kolom Kiri: Area Soal (2/3 layar di desktop) -->
+        <section class="lg:col-span-2 space-y-4">
+            <!-- Status Autosave -->
+            <div class="flex items-center justify-between bg-white/80 px-4 py-2 rounded-2xl border border-sky-200 text-xs font-bold text-slate-600">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                    Tersimpan otomatis (aman jika ter-reload)
+                </span>
+                <button onclick="openResetModal()" class="text-rose-500 hover:underline">🔄 Reset Kuis</button>
+            </div>
+
+            <!-- Kartu Soal -->
+            <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-300 fade-in">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+                    <span id="q-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-sky-100 text-sky-700 border border-sky-200">
+                        Soal 1 • Hitung Langsung
+                    </span>
+                    <span id="q-number-label" class="font-fun font-bold text-slate-400 text-sm">1 / 30</span>
+                </div>
+
+                <!-- Teks Soal -->
+                <div id="q-text" class="text-2xl sm:text-3xl font-fun font-bold text-slate-800 my-4 leading-snug">
+                    <!-- Soal dirender di sini -->
+                </div>
+
+                <!-- Pilihan Jawaban (A, B, C, D) -->
+                <div id="options-container" class="grid sm:grid-cols-2 gap-3 mt-6">
+                    <!-- Tombol opsi dirender di sini -->
+                </div>
+
+                <!-- Box Feedback & Pembahasan -->
+                <div id="feedback-box" class="hidden mt-6 p-4 rounded-2xl border-2 transition-all">
+                    <div id="feedback-title" class="font-fun font-bold text-lg mb-1"></div>
+                    <p id="feedback-explain" class="text-sm text-slate-700"></p>
+                </div>
+
+                <!-- Tombol Navigasi Bawah -->
+                <div class="flex items-center justify-between mt-8 pt-4 border-t-2 border-slate-100">
+                    <button id="btn-prev" onclick="goPrev()" class="btn-3d px-5 py-2.5 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-40">
+                        ← Sebelumnya
+                    </button>
+                    <button id="btn-next" onclick="goNext()" class="btn-3d px-6 py-2.5 rounded-2xl font-fun font-bold text-white bg-sky-500 hover:bg-sky-600 disabled:opacity-40">
+                        Selanjutnya ➜
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Hasil Akhir (Muncul ketika semua 30 soal terjawab atau user klik Lihat Hasil) -->
+            <div id="result-card" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300 text-center fade-in">
+                <div class="text-6xl mb-2 animate-bounce">🏆</div>
+                <h2 class="font-fun font-bold text-3xl text-slate-800 mb-2">Kuis Selesai!</h2>
+                <p class="text-slate-600 mb-5">Luar biasa! Kamu sudah menyelesaikan seluruh 30 soal KUKABATAKU.</p>
+                <div class="inline-block bg-amber-50 border-2 border-amber-300 rounded-2xl px-8 py-4 mb-6">
+                    <div class="text-xs font-bold text-amber-700 uppercase">Nilai Akhir Kamu</div>
+                    <div id="final-score" class="text-5xl font-fun font-bold text-amber-500 my-1">100</div>
+                    <div id="final-detail" class="text-sm font-bold text-slate-600">30 Benar • 0 Salah</div>
+                </div>
+                <div>
+                    <button onclick="openResetModal()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-fun font-bold text-lg px-8 py-3 rounded-2xl">
+                        🔄 Kerjakan Ulang
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kolom Kanan: Navigasi Nomor Soal (1/3 layar di desktop) -->
+        <aside class="space-y-4">
+            <div class="bg-white rounded-3xl p-5 shadow-xl border-4 border-purple-200">
+                <h3 class="font-fun font-bold text-lg text-purple-700 mb-1 flex items-center gap-2">
+                    <span>🧭</span> Navigasi Soal
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">Klik nomor untuk melompat ke soal.</p>
+
+                <!-- Legenda -->
+                <div class="flex flex-wrap gap-2 text-[11px] font-bold mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Belum</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-white">Benar</span>
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white">Salah</span>
+                    <span class="px-2 py-0.5 rounded-md ring-2 ring-sky-500 text-sky-700 bg-sky-50">Aktif</span>
+                </div>
+
+                <div class="mb-2 text-xs font-bold text-sky-600">Soal Hitung Langsung (1–20)</div>
+                <div id="nav-grid-direct" class="grid grid-cols-5 gap-2 mb-4"></div>
+
+                <div class="mb-2 text-xs font-bold text-pink-600">Soal Cerita (21–30)</div>
+                <div id="nav-grid-story" class="grid grid-cols-5 gap-2"></div>
+
+                <button onclick="showSummaryIfDone()" class="mt-5 w-full btn-3d bg-purple-500 hover:bg-purple-600 text-white font-fun font-bold py-2.5 rounded-2xl text-sm">
+                    📊 Lihat Rekap Nilai
+                </button>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Modal Konfirmasi Reset (Pengganti confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-rose-200 text-center fade-in">
+            <div class="text-5xl mb-2">⚠️</div>
+            <h3 class="font-fun font-bold text-2xl text-slate-800 mb-2">Ulangi Kuis?</h3>
+            <p class="text-sm text-slate-600 mb-6">Semua jawaban yang sudah tersimpan akan dihapus dan kamu akan mulai dari Soal 1.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeResetModal()" class="px-5 py-2.5 rounded-2xl font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    Batal
+                </button>
+                <button onclick="confirmReset()" class="btn-3d px-5 py-2.5 rounded-2xl font-fun font-bold bg-rose-500 text-white hover:bg-rose-600">
+                    Ya, Reset!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Key localStorage untuk autosave
+        const STORAGE_KEY = 'kukabataku_quiz_30_v1';
+
+        // 30 Soal Baru (20 Hitung Langsung + 10 Soal Cerita)
+        // Kunci jawaban (ans: 0=A, 1=B, 2=C, 3=D) disusun acak & seimbang (masing-masing huruf muncul 7-8 kali, tanpa pola A-B-C-D)
+        const questions = [
+            // --- 20 SOAL HITUNG LANGSUNG ---
+            {
+                type: 'direct',
+                q: '6 + 3 × 4 = ...',
+                opts: ['36', '18', '13', '24'],
+                ans: 1, // B
+                exp: 'Perkalian dikerjakan dulu: 3 × 4 = 12. Lalu 6 + 12 = 18.'
+            },
+            {
+                type: 'direct',
+                q: '15 − 12 ÷ 3 = ...',
+                opts: ['1', '12', '11', '9'],
+                ans: 2, // C
+                exp: 'Pembagian dikerjakan dulu: 12 ÷ 3 = 4. Lalu 15 − 4 = 11.'
+            },
+            {
+                type: 'direct',
+                q: '(7 + 5) × 2 = ...',
+                opts: ['24', '17', '19', '22'],
+                ans: 0, // A
+                exp: 'Di dalam kurung dikerjakan dulu: 7 + 5 = 12. Lalu 12 × 2 = 24.'
+            },
+            {
+                type: 'direct',
+                q: '24 ÷ 4 × 3 = ...',
+                opts: ['2', '12', '21', '18'],
+                ans: 3, // D
+                exp: '÷ dan × sama kuat, kerjakan dari kiri: 24 ÷ 4 = 6. Lalu 6 × 3 = 18.'
+            },
+            {
+                type: 'direct',
+                q: '5 × 4 − 7 = ...',
+                opts: ['13', '15', '27', '11'],
+                ans: 0, // A
+                exp: 'Perkalian dulu: 5 × 4 = 20. Lalu 20 − 7 = 13.'
+            },
+            {
+                type: 'direct',
+                q: '30 − (6 + 9) = ...',
+                opts: ['33', '15', '24', '18'],
+                ans: 1, // B
+                exp: 'Kurung dulu: 6 + 9 = 15. Lalu 30 − 15 = 15.'
+            },
+            {
+                type: 'direct',
+                q: '14 + 6 − 8 = ...',
+                opts: ['10', '16', '28', '12'],
+                ans: 3, // D
+                exp: '+ dan − sama kuat, kerjakan dari kiri: 14 + 6 = 20. Lalu 20 − 8 = 12.'
+            },
+            {
+                type: 'direct',
+                q: '9 × (10 − 6) = ...',
+                opts: ['84', '24', '36', '45'],
+                ans: 2, // C
+                exp: 'Kurung dulu: 10 − 6 = 4. Lalu 9 × 4 = 36.'
+            },
+            {
+                type: 'direct',
+                q: '16 ÷ 2 + 5 = ...',
+                opts: ['11', '13', '8', '14'],
+                ans: 1, // B
+                exp: 'Pembagian dulu: 16 ÷ 2 = 8. Lalu 8 + 5 = 13.'
+            },
+            {
+                type: 'direct',
+                q: '3 × 6 ÷ 2 = ...',
+                opts: ['9', '6', '12', '3'],
+                ans: 0, // A
+                exp: '× dan ÷ sama kuat, kerjakan dari kiri: 3 × 6 = 18. Lalu 18 ÷ 2 = 9.'
+            },
+            {
+                type: 'direct',
+                q: '25 − 3 × 6 = ...',
+                opts: ['132', '10', '9', '7'],
+                ans: 3, // D
+                exp: 'Perkalian dulu: 3 × 6 = 18. Lalu 25 − 18 = 7.'
+            },
+            {
+                type: 'direct',
+                q: '(18 − 3) ÷ 5 = ...',
+                opts: ['15', '5', '3', '4'],
+                ans: 2, // C
+                exp: 'Kurung dulu: 18 − 3 = 15. Lalu 15 ÷ 5 = 3.'
+            },
+            {
+                type: 'direct',
+                q: '10 + 20 ÷ 4 = ...',
+                opts: ['7', '15', '12', '8'],
+                ans: 1, // B
+                exp: 'Pembagian dulu: 20 ÷ 4 = 5. Lalu 10 + 5 = 15.'
+            },
+            {
+                type: 'direct',
+                q: '4 × (2 + 5) − 8 = ...',
+                opts: ['20', '28', '13', '16'],
+                ans: 0, // A
+                exp: 'Kurung dulu: 2 + 5 = 7. Lalu kali: 4 × 7 = 28. Terakhir: 28 − 8 = 20.'
+            },
+            {
+                type: 'direct',
+                q: '36 ÷ 6 + 4 × 2 = ...',
+                opts: ['20', '10', '12', '14'],
+                ans: 3, // D
+                exp: 'Kerjakan bagi dan kali dulu: (36 ÷ 6) + (4 × 2) = 6 + 8 = 14.'
+            },
+            {
+                type: 'direct',
+                q: '40 − 5 × 4 + 3 = ...',
+                opts: ['17', '143', '23', '20'],
+                ans: 2, // C
+                exp: 'Perkalian dulu: 5 × 4 = 20. Lalu dari kiri: 40 − 20 + 3 = 20 + 3 = 23.'
+            },
+            {
+                type: 'direct',
+                q: '(8 + 4) ÷ 3 × 5 = ...',
+                opts: ['15', '20', '25', '12'],
+                ans: 1, // B
+                exp: 'Kurung dulu: 8 + 4 = 12. Lalu dari kiri: 12 ÷ 3 = 4. Terakhir: 4 × 5 = 20.'
+            },
+            {
+                type: 'direct',
+                q: '28 ÷ (2 + 5) + 9 = ...',
+                opts: ['13', '19', '11', '14'],
+                ans: 0, // A
+                exp: 'Kurung dulu: 2 + 5 = 7. Lalu bagi: 28 ÷ 7 = 4. Terakhir: 4 + 9 = 13.'
+            },
+            {
+                type: 'direct',
+                q: '7 × 5 − 12 ÷ 4 = ...',
+                opts: ['30', '29', '33', '32'],
+                ans: 3, // D
+                exp: 'Kerjakan kali dan bagi dulu: (7 × 5) − (12 ÷ 4) = 35 − 3 = 32.'
+            },
+            {
+                type: 'direct',
+                q: '50 − (4 × 5 + 10) = ...',
+                opts: ['30', '40', '20', '25'],
+                ans: 2, // C
+                exp: 'Di dalam kurung, kali dulu: 4 × 5 = 20, lalu + 10 = 30. Terakhir: 50 − 30 = 20.'
+            },
+
+            // --- 10 SOAL CERITA ---
+            {
+                type: 'story',
+                q: 'Rina membeli 3 bungkus stiker. Tiap bungkus berisi 8 stiker. Di rumah, ia sudah punya 5 stiker. Berapa jumlah seluruh stiker Rina sekarang?',
+                opts: ['29 stiker', '39 stiker', '16 stiker', '24 stiker'],
+                ans: 0, // A
+                exp: 'Kalimat matematika: (3 × 8) + 5 = 24 + 5 = 29 stiker.'
+            },
+            {
+                type: 'story',
+                q: 'Pak Guru memiliki 24 buku tulis. Ia membagikan buku itu sama rata kepada 4 kelompok, lalu setiap kelompok diberi tambahan 2 buku lagi. Berapa buku yang diterima tiap kelompok?',
+                opts: ['4 buku', '8 buku', '6 buku', '10 buku'],
+                ans: 1, // B
+                exp: 'Kalimat matematika: (24 ÷ 4) + 2 = 6 + 2 = 8 buku.'
+            },
+            {
+                type: 'story',
+                q: 'Di taman ada 18 burung. Kemudian datang lagi 12 burung. Semua burung itu hinggap sama banyak di 5 pohon. Berapa burung di setiap pohon?',
+                opts: ['5 burung', '4 burung', '7 burung', '6 burung'],
+                ans: 3, // D
+                exp: 'Kalimat matematika: (18 + 12) ÷ 5 = 30 ÷ 5 = 6 burung.'
+            },
+            {
+                type: 'story',
+                q: 'Dito menabung Rp20.000. Ia membeli 2 buah buku gambar seharga Rp6.000 per buku. Berapa sisa uang Dito?',
+                opts: ['Rp14.000', 'Rp10.000', 'Rp8.000', 'Rp6.000'],
+                ans: 2, // C
+                exp: 'Kalimat matematika: 20.000 − (2 × 6.000) = 20.000 − 12.000 = Rp8.000.'
+            },
+            {
+                type: 'story',
+                q: 'Sebuah toko kue membuat 4 loyang donat. Tiap loyang berisi 9 donat. Jika 11 donat sudah terjual, berapa sisa donat di toko itu?',
+                opts: ['25 donat', '36 donat', '23 donat', '27 donat'],
+                ans: 0, // A
+                exp: 'Kalimat matematika: (4 × 9) − 11 = 36 − 11 = 25 donat.'
+            },
+            {
+                type: 'story',
+                q: 'Ayah memetik 35 mangga. Sebanyak 5 mangga diberikan kepada nenek. Sisa mangga dimasukkan ke dalam 6 kantong sama banyak. Berapa mangga tiap kantong?',
+                opts: ['6 mangga', '5 mangga', '4 mangga', '7 mangga'],
+                ans: 1, // B
+                exp: 'Kalimat matematika: (35 − 5) ÷ 6 = 30 ÷ 6 = 5 mangga.'
+            },
+            {
+                type: 'story',
+                q: 'Di kelas ada 5 baris meja. Setiap baris ada 4 meja. Karena ada acara, 2 meja dipinjam kelas sebelah. Berapa meja yang tersisa di kelas?',
+                opts: ['22 meja', '16 meja', '18 meja', '12 meja'],
+                ans: 2, // C
+                exp: 'Kalimat matematika: (5 × 4) − 2 = 20 − 2 = 18 meja.'
+            },
+            {
+                type: 'story',
+                q: 'Ani punya 30 kelereng merah dan 10 kelereng hijau. Semua kelereng disimpan rata ke dalam 8 kotak. Berapa kelereng di setiap kotak?',
+                opts: ['4 kelereng', '6 kelereng', '8 kelereng', '5 kelereng'],
+                ans: 3, // D
+                exp: 'Kalimat matematika: (30 + 10) ÷ 8 = 40 ÷ 8 = 5 kelereng.'
+            },
+            {
+                type: 'story',
+                q: 'Lani membeli 4 kotak pensil warna. Setiap kotak berisi 6 pensil. Ia juga membeli 3 pensil satuan. Berapa total pensil Lani?',
+                opts: ['27 pensil', '36 pensil', '24 pensil', '13 pensil'],
+                ans: 0, // A
+                exp: 'Kalimat matematika: (4 × 6) + 3 = 24 + 3 = 27 pensil.'
+            },
+            {
+                type: 'story',
+                q: 'Ibu punya 50 buah stroberi. Sebanyak 14 stroberi dipakai untuk hiasan kue. Sisanya dibagi rata ke 4 piring. Berapa stroberi di tiap piring?',
+                opts: ['8 stroberi', '9 stroberi', '7 stroberi', '10 stroberi'],
+                ans: 1, // B
+                exp: 'Kalimat matematika: (50 − 14) ÷ 4 = 36 ÷ 4 = 9 stroberi.'
+            }
+        ];
+
+        const letters = ['A', 'B', 'C', 'D'];
+
+        // State aplikasi
+        let state = {
+            currentIdx: 0,
+            answers: {} // format: { "0": 1, "1": 2, ... } (index soal -> index opsi yang dipilih)
+        };
+
+        // Muat data dari localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        state.currentIdx = Number.isInteger(parsed.currentIdx) ? parsed.currentIdx : 0;
+                        state.answers = parsed.answers || {};
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat state dari localStorage:', e);
+            }
+        }
+
+        // Simpan data ke localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Gagal menyimpan state ke localStorage:', e);
+            }
+        }
+
+        // Hitung skor
+        function updateStats() {
+            let correct = 0;
+            let wrong = 0;
+            Object.keys(state.answers).forEach(k => {
+                const idx = Number(k);
+                if (state.answers[k] === questions[idx].ans) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+            const answered = correct + wrong;
+            const remaining = questions.length - answered;
+
+            document.getElementById('score-correct').textContent = correct;
+            document.getElementById('score-wrong').textContent = wrong;
+            document.getElementById('score-remaining').textContent = remaining;
+            document.getElementById('progress-bar').style.width = `${(answered / questions.length) * 100}%`;
+
+            return { correct, wrong, answered, remaining };
+        }
+
+        // Render Navigasi Nomor Soal
+        function renderNav() {
+            const gridDirect = document.getElementById('nav-grid-direct');
+            const gridStory = document.getElementById('nav-grid-story');
+            gridDirect.innerHTML = '';
+            gridStory.innerHTML = '';
+
+            questions.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.textContent = i + 1;
+                const isActive = i === state.currentIdx;
+                const hasAns = state.answers.hasOwnProperty(i);
+
+                let cls = 'h-9 rounded-xl font-fun font-bold text-sm transition flex items-center justify-center ';
+                if (hasAns) {
+                    if (state.answers[i] === item.ans) {
+                        cls += 'bg-emerald-500 text-white shadow-sm ';
+                    } else {
+                        cls += 'bg-rose-500 text-white shadow-sm ';
+                    }
+                } else {
+                    cls += 'bg-slate-100 text-slate-600 hover:bg-sky-100 border border-slate-200 ';
+                }
+
+                if (isActive) {
+                    cls += 'ring-4 ring-sky-400 scale-105 ';
+                }
+
+                btn.className = cls;
+                btn.onclick = () => {
+                    state.currentIdx = i;
+                    saveState();
+                    document.getElementById('result-card').classList.add('hidden');
+                    document.getElementById('quiz-card').classList.remove('hidden');
+                    renderQuestion();
+                    renderNav();
+                };
+
+                if (item.type === 'direct') {
+                    gridDirect.appendChild(btn);
+                } else {
+                    gridStory.appendChild(btn);
+                }
+            });
+        }
+
+        // Render Soal Aktif
+        function renderQuestion() {
+            const i = state.currentIdx;
+            const item = questions[i];
+            const hasAns = state.answers.hasOwnProperty(i);
+            const chosen = state.answers[i];
+
+            const badge = document.getElementById('q-badge');
+            if (item.type === 'direct') {
+                badge.textContent = `Soal ${i + 1} • Hitung Langsung`;
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-sky-100 text-sky-700 border border-sky-200';
+                document.getElementById('q-text').className = 'text-3xl sm:text-4xl font-fun font-bold text-slate-800 my-5 text-center tracking-wide';
+            } else {
+                badge.textContent = `Soal ${i + 1} • Soal Cerita`;
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-pink-100 text-pink-700 border border-pink-200';
+                document.getElementById('q-text').className = 'text-xl sm:text-2xl font-bold text-slate-800 my-4 leading-relaxed';
+            }
+
+            document.getElementById('q-number-label').textContent = `${i + 1} / ${questions.length}`;
+            document.getElementById('q-text').textContent = item.q;
+
+            // Render opsi
+            const optBox = document.getElementById('options-container');
+            optBox.innerHTML = '';
+            item.opts.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.disabled = hasAns;
+                let btnCls = 'btn-3d w-full text-left p-4 rounded-2xl border-2 font-bold text-base sm:text-lg flex items-center gap-3 transition ';
+
+                if (hasAns) {
+                    if (optIdx === item.ans) {
+                        btnCls += 'bg-emerald-500 text-white border-emerald-600 ';
+                    } else if (optIdx === chosen && chosen !== item.ans) {
+                        btnCls += 'bg-rose-500 text-white border-rose-600 ';
+                    } else {
+                        btnCls += 'bg-slate-50 text-slate-400 border-slate-200 opacity-75 ';
+                    }
+                } else {
+                    btnCls += 'bg-white hover:bg-sky-50 text-slate-700 border-sky-200 hover:border-sky-400 ';
+                }
+
+                btn.className = btnCls;
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center font-fun font-bold shrink-0 ${
+                        hasAns && optIdx === item.ans ? 'bg-white/25 text-white' :
+                        hasAns && optIdx === chosen ? 'bg-white/25 text-white' :
+                        'bg-sky-100 text-sky-600'
+                    }">${letters[optIdx]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => selectAnswer(optIdx);
+                optBox.appendChild(btn);
+            });
+
+            // Feedback box
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            if (hasAns) {
+                fbBox.classList.remove('hidden');
+                if (chosen === item.ans) {
+                    fbBox.className = 'mt-6 p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 fade-in';
+                    fbTitle.textContent = '✅ Benar! Hebat sekali!';
+                    fbTitle.className = 'font-fun font-bold text-lg mb-1 text-emerald-700';
+                } else {
+                    fbBox.className = 'mt-6 p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 fade-in';
+                    fbTitle.textContent = `❌ Kurang tepat! Jawaban benar: ${letters[item.ans]} (${item.opts[item.ans]})`;
+                    fbTitle.className = 'font-fun font-bold text-lg mb-1 text-rose-700';
+                }
+                fbExplain.textContent = `Pembahasan: ${item.exp}`;
+            } else {
+                fbBox.classList.add('hidden');
+            }
+
+            // Tombol Prev / Next
+            document.getElementById('btn-prev').disabled = i === 0;
+            const btnNext = document.getElementById('btn-next');
+            if (i === questions.length - 1) {
+                btnNext.textContent = 'Selesai & Lihat Nilai 🏆';
+                btnNext.disabled = false;
+            } else {
+                btnNext.textContent = 'Selanjutnya ➜';
+                btnNext.disabled = false;
+            }
+        }
+
+        // Ketika user memilih jawaban
+        function selectAnswer(optIdx) {
+            const i = state.currentIdx;
+            if (state.answers.hasOwnProperty(i)) return;
+
+            state.answers[i] = optIdx;
+            saveState();
+            updateStats();
+            renderQuestion();
+            renderNav();
+        }
+
+        function goPrev() {
+            if (state.currentIdx > 0) {
+                state.currentIdx--;
+                saveState();
+                renderQuestion();
+                renderNav();
+            }
+        }
+
+        function goNext() {
+            if (state.currentIdx < questions.length - 1) {
+                state.currentIdx++;
+                saveState();
+                renderQuestion();
+                renderNav();
+            } else {
+                showSummaryIfDone();
+            }
+        }
+
+        function showSummaryIfDone() {
+            const stats = updateStats();
+            const score = Math.round((stats.correct / questions.length) * 100);
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-detail').textContent = `${stats.correct} Benar • ${stats.wrong} Salah • ${stats.remaining} Belum dijawab`;
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+        }
+
+        // Modal Reset
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+        function confirmReset() {
+            state = { currentIdx: 0, answers: {} };
+            localStorage.removeItem(STORAGE_KEY);
+            closeResetModal();
+            document.getElementById('result-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            updateStats();
+            renderQuestion();
+            renderNav();
+        }
+
+        // Inisialisasi saat halaman dibuka
+        window.onload = function () {
+            loadState();
+            updateStats();
+            renderQuestion();
+            renderNav();
+        };
+    </script>
+</body>
+</html>
